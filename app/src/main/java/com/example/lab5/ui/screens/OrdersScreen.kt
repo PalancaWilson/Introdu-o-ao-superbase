@@ -1,4 +1,4 @@
-package com.example.lab5.ui.screens
+﻿package com.example.lab5.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,7 +58,7 @@ private fun NewOrderForm(onAddOrder: (description: String) -> Unit) {
         OutlinedTextField(
             value = description,
             onValueChange = { description = it },
-            label = { Text("Descrição da encomenda") },
+            label = { Text("DescriÃ§Ã£o da encomenda") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -76,8 +76,8 @@ private fun NewOrderForm(onAddOrder: (description: String) -> Unit) {
 }
 
 /**
- * Os botões "Concluir" e "Cancelar" só aparecem se o servidor enviou os links
- * correspondentes (HATEOAS). O cliente não precisa de conhecer as regras de estado.
+ * Os botÃµes "Concluir" e "Cancelar" sÃ³ aparecem se o servidor enviou os links
+ * correspondentes (HATEOAS). O cliente nÃ£o precisa de conhecer as regras de estado.
  */
 @Composable
 private fun OrderCard(order: Order, onComplete: () -> Unit, onCancel: () -> Unit) {
@@ -88,12 +88,11 @@ private fun OrderCard(order: Order, onComplete: () -> Unit, onCancel: () -> Unit
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(order.description, style = MaterialTheme.typography.titleMedium)
-                Text("#${order.id} · ${order.status.label}", style = MaterialTheme.typography.bodyMedium)
+                Text("#${order.id} Â· ${order.status.label}", style = MaterialTheme.typography.bodyMedium)
             }
-            if (order.completeLink != null) {
+            val emCurso = order.status.name == "IN_PROGRESS"
+            if (emCurso) {
                 TextButton(onClick = onComplete) { Text("Concluir") }
-            }
-            if (order.cancelLink != null) {
                 TextButton(onClick = onCancel) { Text("Cancelar") }
             }
         }

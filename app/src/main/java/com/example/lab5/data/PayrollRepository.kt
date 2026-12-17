@@ -2,71 +2,56 @@ package com.example.lab5.data
 
 import com.example.lab5.data.model.Account
 import com.example.lab5.data.model.Employee
-import com.example.lab5.data.model.NewEmployeeRequest
-import com.example.lab5.data.model.NewOrderRequest
 import com.example.lab5.data.model.Order
-import com.example.lab5.data.remote.ApiClient
-import com.example.lab5.data.remote.LoginCredentials
-import com.example.lab5.data.remote.PayrollApi
+import com.example.lab5.data.remote.SupabasePayrollRepository
 import retrofit2.HttpException
 import java.io.IOException
 
-/**
- * Único ponto de acesso aos dados do servidor.
- * O ecrã não precisa de saber que existe Retrofit nem HTTP.
- */
-class PayrollRepository(private val api: PayrollApi = ApiClient.api) {
+class PayrollRepository(
+    private val remoto: SupabasePayrollRepository = SupabasePayrollRepository()
+) {
+    private var contaAtual: Account? = null
 
-    /** Guarda as credenciais e confirma-as no servidor. Se falhar, a sessão é limpa. */
     suspend fun login(username: String, password: String): Account {
-        ApiClient.credentials = LoginCredentials(username, password)
-        return try {
-            api.getCurrentAccount()
-        } catch (exception: Exception) {
-            logout()
-            throw exception
-        }
+        val account = remoto.login(username.trim(), password)
+        contaAtual = account
+        return account
     }
 
     fun logout() {
-        ApiClient.credentials = null
+        contaAtual = null
     }
 
-    suspend fun getEmployees(): List<Employee> = api.getEmployees().employees
+    fun contaAtual(): Account? = contaAtual
+
+    suspend fun getEmployees(): List<Employee> = remoto.getEmployees()
 
     suspend fun addEmployee(name: String, role: String): Employee =
-        api.createEmployee(NewEmployeeRequest(name, role))
+        remoto.addEmployee(name.trim(), role.trim())
 
     suspend fun deleteEmployee(id: Long) {
-        val response = api.deleteEmployee(id)
-        if (!response.isSuccessful) throw HttpException(response)
+        remoto.deleteEmployee(id)
     }
 
-    suspend fun getOrders(): List<Order> = api.getOrders().orders
+    suspend fun getOrders(): List<Order> = remoto.getOrders()
 
     suspend fun addOrder(description: String): Order =
-        api.createOrder(NewOrderRequest(description))
+        remoto.addOrder(description.trim())
 
-    suspend fun completeOrder(order: Order): Order {
-        val completeLink = order.completeLink ?: error("Esta encomenda já não pode ser concluída.")
-        return api.completeOrder(completeLink.href)
-    }
+    suspend fun completeOrder(order: Order): Order = remoto.completeOrder(order)
 
-    suspend fun cancelOrder(order: Order): Order {
-        val cancelLink = order.cancelLink ?: error("Esta encomenda já não pode ser cancelada.")
-        return api.cancelOrder(cancelLink.href)
-    }
+    suspend fun cancelOrder(order: Order): Order = remoto.cancelOrder(order)
 }
 
-/** Converte um erro técnico numa mensagem simples para o utilizador. */
 fun Throwable.toUserMessage(): String = when (this) {
     is HttpException -> when (code()) {
         401 -> "Utilizador ou palavra-passe errados."
-        403 -> "Sem permissão: esta ação é só para administradores (ADMIN)."
-        404 -> "Não encontrado: talvez já tenha sido apagado."
-        405 -> "Ação não permitida no estado atual da encomenda."
+        403 -> "Sem permissão para esta ação."
+        404 -> "Não encontrado."
+        405 -> "Ação não permitida no estado atual."
         else -> "Erro do servidor (HTTP ${code()})."
     }
-    is IOException -> "Sem ligação ao servidor. Confirme que está a correr na porta 8080."
-    else -> message ?: "Erro inesperado."
+    is IOException -> "Sem ligação. Verifique a internet/URL do Supabase."
+    is IllegalArgumentException -> message ?: "Dados inválidos."
+    else -> message ?: "Erro inesperado: ${this::class.simpleName}"
 }

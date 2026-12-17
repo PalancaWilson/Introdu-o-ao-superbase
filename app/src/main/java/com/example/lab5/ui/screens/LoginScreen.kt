@@ -1,4 +1,4 @@
-package com.example.lab5.ui.screens
+﻿package com.example.lab5.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +41,7 @@ fun LoginScreen(
     ) {
         Text("Payroll", style = MaterialTheme.typography.headlineLarge)
         Text(
-            "Entre com um utilizador do servidor:\nuser / password (USER) ou admin / admin (ADMIN)",
+            "Entre com um utilizador registado no Supabase (tabela users).",
             style = MaterialTheme.typography.bodyMedium,
         )
 

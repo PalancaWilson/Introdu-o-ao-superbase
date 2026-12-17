@@ -1,21 +1,25 @@
 package com.example.lab5.data.model
 
 import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.Serializable
 
 /** Um link HATEOAS: só interessa o endereço (href). */
-data class Link(val href: String)
+@Serializable
+data class Link(val href: String = "")
 
+@Serializable
 data class Employee(
-    val id: Long,
-    val name: String,
-    val role: String,
+    val id: Long = 0,
+    val name: String = "",
+    val role: String = "",
 )
 
+@Serializable
 data class Order(
-    val id: Long,
-    val description: String,
-    val status: OrderStatus,
-    @SerializedName("_links") val links: Map<String, Link>?,
+    val id: Long = 0,
+    val description: String = "",
+    val status: OrderStatus = OrderStatus.IN_PROGRESS,
+    @SerializedName("_links") val links: Map<String, Link>? = null,
 ) {
     /** Link para concluir; só existe se o servidor disser que a ação é possível. */
     val completeLink: Link? get() = links?.get("complete")
@@ -24,6 +28,7 @@ data class Order(
     val cancelLink: Link? get() = links?.get("cancel")
 }
 
+@Serializable
 enum class OrderStatus(val label: String) {
     IN_PROGRESS("Em curso"),
     COMPLETED("Concluída"),
@@ -31,17 +36,20 @@ enum class OrderStatus(val label: String) {
 }
 
 /** Utilizador com sessão iniciada, devolvido por GET /me. */
+@Serializable
 data class Account(
-    val username: String,
-    val roles: List<String>,
+    val username: String = "",
+    val roles: List<String> = emptyList(),
 ) {
     val isAdmin: Boolean get() = "ADMIN" in roles
 }
 
 // ----- Corpos dos pedidos (o que o cliente envia) -----
 
+@Serializable
 data class NewEmployeeRequest(val name: String, val role: String)
 
+@Serializable
 data class NewOrderRequest(val description: String)
 
 // ----- Respostas de listas no formato HAL: { "_embedded": { "employeeList": [...] } } -----
