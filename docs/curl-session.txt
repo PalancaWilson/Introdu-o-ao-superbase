@@ -1,0 +1,25 @@
+$ curl http://localhost:8080/employees/1
+{"id":1,"firstName":"Bilbo","lastName":"Baggins","role":"burglar","name":"Bilbo Baggins","_links":{"self":{"href":"http://localhost:8080/employees/1"},"employees":{"href":"http://localhost:8080/employees"}}}
+
+$ curl -X POST http://localhost:8080/employees -H "Content-Type: application/json" -d {"name":"Samwise Gamgee","role":"gardener"}   (sem login)
+HTTP 401
+
+$ curl -u user:password -X POST http://localhost:8080/employees ...
+{"id":3,"firstName":"Samwise","lastName":"Gamgee","role":"gardener","name":"Samwise Gamgee","_links":{"self":{"href":"http://localhost:8080/employees/3"},"employees":{"href":"http://localhost:8080/employees"}}}
+HTTP 201
+
+$ curl -u user:password -X DELETE http://localhost:8080/employees/3
+HTTP 403
+
+$ curl -u admin:admin -X DELETE http://localhost:8080/employees/3
+HTTP 204
+
+$ curl http://localhost:8080/orders/2
+{"id":2,"description":"iPhone","status":"IN_PROGRESS","_links":{"self":{"href":"http://localhost:8080/orders/2"},"orders":{"href":"http://localhost:8080/orders"},"cancel":{"href":"http://localhost:8080/orders/2/cancel"},"complete":{"href":"http://localhost:8080/orders/2/complete"}}}
+
+$ curl -u admin:admin -X PUT http://localhost:8080/orders/2/complete
+{"id":2,"description":"iPhone","status":"COMPLETED","_links":{"self":{"href":"http://localhost:8080/orders/2"},"orders":{"href":"http://localhost:8080/orders"}}}
+
+$ curl -u admin:admin -X DELETE http://localhost:8080/orders/2/cancel
+{"type":"about:blank","title":"Método não permitido","status":405,"detail":"Não é possível passar a encomenda para CANCELLED porque está no estado COMPLETED","instance":"/orders/2/cancel"}
+HTTP 405

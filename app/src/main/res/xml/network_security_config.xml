@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    O servidor do laboratório corre em HTTP (sem HTTPS).
+    Por segurança, o Android só permite HTTP para os endereços listados aqui.
+    10.0.2.2 = o computador visto a partir do emulador.
+    Para testar num telemóvel real, junte aqui o IP do computador na rede (ex.: 192.168.1.10).
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
